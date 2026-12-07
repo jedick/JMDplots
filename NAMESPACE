@@ -103,8 +103,10 @@ export(
   "check_IDs", "cleanup", "get_comptab", "diffplot", "qdist",
   "xsummary", "xsummary2", "xsummary3",
 
-  # genoGOE paper 20240328, 20240409/20250626, 20240602, 20250625, 20250903
-  "genoGOE_3", "genoGOE_5", "genoGOE_2", "genoGOE_4", "genoGOE_1",
+  # genoGOE paper 20240328, 20240409/20250626, 20240602, 20250625, 20250903, 20260313
+  "genoGOE_4", "genoGOE_6", "genoGOE_3", "genoGOE_5", "genoGOE_1", "genoGOE_2",
+  # genoGOE supplementary plots
+  "genoGOE_S1", "genoGOE_S2", "genoGOE_S3",
 
   # Moved from CHNOSZ 20250511
   "protein.equil"
