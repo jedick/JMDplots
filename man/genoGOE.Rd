@@ -16,19 +16,21 @@ Plots from the paper by Dick et al. (2026).
 }
 
 \usage{
-  genoGOE_1(pdf = FALSE)
-  genoGOE_2(pdf = FALSE)
-  genoGOE_3(pdf = FALSE, panel = NULL)
-  genoGOE_4(pdf = FALSE)
-  genoGOE_5(pdf = FALSE)
-  genoGOE_6(pdf = FALSE, panel = NULL)
-  genoGOE_S1(pdf = FALSE)
+  genoGOE_1(pdf = FALSE, write_sd = FALSE, for_slide = FALSE)
+  genoGOE_2(pdf = FALSE, write_sd = FALSE)
+  genoGOE_3(pdf = FALSE, write_sd = FALSE, panel = NULL)
+  genoGOE_4(pdf = FALSE, write_sd = FALSE)
+  genoGOE_5(pdf = FALSE, write_sd = FALSE, for_slide = FALSE)
+  genoGOE_6(pdf = FALSE, write_sd = FALSE, panel = NULL)
+  genoGOE_S1(pdf = FALSE, write_sd = FALSE)
   genoGOE_S2(pdf = FALSE)
   genoGOE_S3(pdf = FALSE)
 }
 
 \arguments{
   \item{pdf}{logical, make a PDF file?}
+  \item{write_sd}{logical, write source data (CSV) files?}
+  \item{for_slide}{logical, make modifications for a presentation slide?}
   \item{panel}{character, create only this panel (disables figure layout, PDF output, and panel labeling)}
 }
 

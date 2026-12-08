@@ -35,11 +35,17 @@ scinot <- function(val, digits = 1) {
 # Wrapper to access files in inst/extdata/genoGOE 20261207
 genoGOE_file <- function(file) system.file(file.path("extdata/genoGOE", file), package = "JMDplots")
 
+# Colors used for slides 20261207
+slate  <- "#1d2a33"
+#gray <- "#4a5560"
+stage_cols <- plotrix::smoothColors("2", 1, "4")
+
 # Figure 1: Ranges of carbon oxidation state for organic compounds, amino acids, and proteins
-genoGOE_1 <- function(pdf = FALSE) {
+genoGOE_1 <- function(pdf = FALSE, write_sd = FALSE, for_slide = FALSE) {
 
   if(pdf) pdf("Figure_1.pdf", width = 11, height = 6)
-  par(mar = c(0, 0, 0, 0))
+  if(for_slide) fg <- slate else fg <- "black"
+  par(mar = c(0, 0, 0, 0), fg = fg)
 
   # Start with an empty plot
   plot(c(0, 10), c(0, 10), type = "n", axes = FALSE, xlab = "", ylab = "")
@@ -109,14 +115,16 @@ genoGOE_1 <- function(pdf = FALSE) {
 
   if(pdf) dev.off()
 
-  # Write source data 20260908
-  uniprot <- gsub("sp|", "", aa$protein, fixed = TRUE)
-  source_data <- data.frame(uniprot, Zc = round(Zc, 6))
-  write.csv(source_data, "Figure_1.csv", row.names = FALSE)
+  if(write_sd) {
+    # Write source data 20260908
+    uniprot <- gsub("sp|", "", aa$protein, fixed = TRUE)
+    source_data <- data.frame(uniprot, Zc = round(Zc, 6))
+    write.csv(source_data, "Figure_1.csv", row.names = FALSE)
+  }
 }
 
 # Figure 2: Correlation of GC content and Zc with features from BacDive database
-genoGOE_2 <- function(pdf = FALSE) {
+genoGOE_2 <- function(pdf = FALSE, write_sd = FALSE) {
   # Read data
   df <- read.csv(genoGOE_file("BacDive/cleaned_data_with_Zc.csv"), check.names = FALSE)
 
@@ -182,15 +190,17 @@ genoGOE_2 <- function(pdf = FALSE) {
   if(pdf) file <- "Figure_2.pdf" else file <- "Figure_2.png"
   ggplot2::ggsave(file, combined_plot, width = 10, height = 4, dpi = 300)
 
-  # Write source data 20260908
-  source_data <- plot_df[, c("strains.ID_strains", "strains.Species", "strains.Strain Designation",
-                             "culture_temp.Temperature", "Oxygen tolerance", "GC_content.GC-content", "Zc")]
-  write.csv(source_data, "Figure_2.csv", row.names = FALSE)
+  if(write_sd) {
+    # Write source data 20260908
+    source_data <- plot_df[, c("strains.ID_strains", "strains.Species", "strains.Strain Designation",
+                               "culture_temp.Temperature", "Oxygen tolerance", "GC_content.GC-content", "Zc")]
+    write.csv(source_data, "Figure_2.csv", row.names = FALSE)
+  }
 
 }
 
 # Figure 3: Genome-wide differences of oxidation state between two lineages of methanogens
-genoGOE_3 <- function(pdf = FALSE, panel = NULL) {
+genoGOE_3 <- function(pdf = FALSE, write_sd = FALSE, panel = NULL) {
 
   if(is.null(panel)) {
     if(pdf) pdf("Figure_3.pdf", width = 8, height = 6)
@@ -289,15 +299,17 @@ genoGOE_3 <- function(pdf = FALSE, panel = NULL) {
     text(5, par("usr")[3], ptext, adj = c(0, -0.5))
   }
 
-  # Write source data 20260908
-  colnames(Zc_Methano) <- paste("Zc_Class_I", colnames(Zc_Methano), sep = "_")
-  colnames(Zc_Halo) <- paste("Zc_Class_II", colnames(Zc_Halo), sep = "_")
-  source_data_A <- cbind(data.frame(markerid), round(Zc_Methano, 6), round(Zc_Halo, 6))
-  write.csv(source_data_A, "Figure_3A.csv", row.names = FALSE)
-  colnames(GC_Methano) <- paste("GC_Class_I", colnames(GC_Methano), sep = "_")
-  colnames(GC_Halo) <- paste("GC_Class_II", colnames(GC_Halo), sep = "_")
-  source_data_B <- cbind(data.frame(markerid), round(GC_Methano, 6), round(GC_Halo, 6))
-  write.csv(source_data_B, "Figure_3B.csv", row.names = FALSE)
+  if(write_sd) {
+    # Write source data 20260908
+    colnames(Zc_Methano) <- paste("Zc_Class_I", colnames(Zc_Methano), sep = "_")
+    colnames(Zc_Halo) <- paste("Zc_Class_II", colnames(Zc_Halo), sep = "_")
+    source_data_A <- cbind(data.frame(markerid), round(Zc_Methano, 6), round(Zc_Halo, 6))
+    write.csv(source_data_A, "Figure_3A.csv", row.names = FALSE)
+    colnames(GC_Methano) <- paste("GC_Class_I", colnames(GC_Methano), sep = "_")
+    colnames(GC_Halo) <- paste("GC_Class_II", colnames(GC_Halo), sep = "_")
+    source_data_B <- cbind(data.frame(markerid), round(GC_Methano, 6), round(GC_Halo, 6))
+    write.csv(source_data_B, "Figure_3B.csv", row.names = FALSE)
+  }
 
   # Panel c: Delta Zc for marker genes
 
@@ -343,9 +355,11 @@ genoGOE_3 <- function(pdf = FALSE, panel = NULL) {
     R2_txt <- bquote(italic(R)^2 == .(formatC(R2, digits = 2, format = "f")))
     legend("topleft", legend = R2_txt, bty = "n", inset = c(-0.05, 0))
     
-    # Write source data 20260908
-    source_data_C <- cbind(data.frame(markerid), round(data.frame(Delta_Zc, Delta_GC, log10a), 6))
-    write.csv(source_data_C, "Figure_3C.csv", row.names = FALSE)
+    if(write_sd) {
+      # Write source data 20260908
+      source_data_C <- cbind(data.frame(markerid), round(data.frame(Delta_Zc, Delta_GC, log10a), 6))
+      write.csv(source_data_C, "Figure_3C.csv", row.names = FALSE)
+    }
 
   }
 
@@ -423,12 +437,14 @@ genoGOE_3 <- function(pdf = FALSE, panel = NULL) {
 
     if(is.null(panel)) CHNOSZ::label.figure("d", font = 2, cex = 1.6, xfrac = 0.018)
     
-    # Write source data 20260908
-    colnames(Zc) <- gsub("Methano", "Class_I", colnames(Zc))
-    colnames(Zc) <- gsub("Halo", "Class_II", colnames(Zc))
-    source_data <- data.frame(genome = rownames(Zc), round(Zc, 6))
-    source_data$genome <- gsub(".Zc", "", source_data$genome, fixed = TRUE)
-    write.csv(source_data, "Figure_3D.csv", row.names = FALSE)
+    if(write_sd) {
+      # Write source data 20260908
+      colnames(Zc) <- gsub("Methano", "Class_I", colnames(Zc))
+      colnames(Zc) <- gsub("Halo", "Class_II", colnames(Zc))
+      source_data <- data.frame(genome = rownames(Zc), round(Zc, 6))
+      source_data$genome <- gsub(".Zc", "", source_data$genome, fixed = TRUE)
+      write.csv(source_data, "Figure_3D.csv", row.names = FALSE)
+    }
 
   }
 
@@ -437,7 +453,7 @@ genoGOE_3 <- function(pdf = FALSE, panel = NULL) {
 }
 
 # Figure 4: Carbon oxidation state of proteins in eukaryotic gene age groups
-genoGOE_4 <- function(pdf = FALSE) {
+genoGOE_4 <- function(pdf = FALSE, write_sd = FALSE) {
 
   if(pdf) pdf("Figure_4.pdf", width = 7, height = 6)
   layout(matrix(1:2), heights = c(1.2, 1.7))
@@ -487,12 +503,14 @@ genoGOE_4 <- function(pdf = FALSE) {
     Zc_mean <- colMeans(Zc_mat, na.rm = TRUE)
     Zc_sd <- apply(Zc_mat, 2, stats::sd, na.rm = TRUE)
 
-    # Write source data 20260908
-    source_data <- cbind(data.frame(modeAges$OSCODE[ilineage]), round(Zc_mat, 6))
-    colnames(source_data) <- c("OSCODE", modeAges[ilineage[1], 2:9][-3])
-    if(j == 1) filename <- "Figure_4A.csv"
-    if(j == 2) filename <- "Figure_4B.csv"
-    write.csv(source_data, filename, row.names = FALSE)
+    if(write_sd) {
+      # Write source data 20260908
+      source_data <- cbind(data.frame(modeAges$OSCODE[ilineage]), round(Zc_mat, 6))
+      colnames(source_data) <- c("OSCODE", modeAges[ilineage[1], 2:9][-3])
+      if(j == 1) filename <- "Figure_4A.csv"
+      if(j == 2) filename <- "Figure_4B.csv"
+      write.csv(source_data, filename, row.names = FALSE)
+    }
 
     # Add single lineage line and error bars
     mode_ages <- 1:ncol(Zc_mat)
@@ -549,19 +567,30 @@ genoGOE_4 <- function(pdf = FALSE) {
 
 # Figure 5: Carbon oxidation state of reconstructed ancestral sequences and extant proteins 20250625
 # New version of Figure 5 with stacked Zc plots above O2 profile  20260715 jmd
-genoGOE_5 <- function(pdf = FALSE) {
+genoGOE_5 <- function(pdf = FALSE, write_sd = FALSE, for_slide = FALSE) {
   if(pdf) pdf("Figure_5.pdf", width = 8, height = 8)
-  # Setup figure region
-  par(mfrow = c(6, 1))
-  par(mar = c(0, 4.1, 0, 2.1))
-  # Make plots
-  #plot_phylostrata()
-  plot_rubisco()
-  plot_nitrogenase()
-  plot_thioredoxin()
-  plot_IPMDH()
-  plot_oxygen()
-  plot_temperature()
+
+  if(for_slide) {
+    # Setup figure region
+    par(mfrow = c(4, 1))
+    par(mar = c(0, 4.1, 0, 2.1), fg = slate)
+    # Make plots
+    plot_rubisco(write_sd, TRUE)
+    plot_nitrogenase(write_sd, TRUE)
+    plot_IPMDH(write_sd, TRUE)
+    plot_oxygen(TRUE)
+  } else {
+    # Setup figure region
+    par(mfrow = c(6, 1))
+    par(mar = c(0, 4.1, 0, 2.1))
+    # Make plots
+    plot_rubisco(write_sd, for_slide)
+    plot_nitrogenase(write_sd, for_slide)
+    plot_thioredoxin(write_sd)
+    plot_IPMDH(write_sd)
+    plot_oxygen()
+    plot_temperature(write_sd)
+  }
   if(pdf) dev.off()
 }
 
@@ -569,69 +598,8 @@ genoGOE_5 <- function(pdf = FALSE) {
 ### Supporting functions for Figure 5 ###
 #########################################
 
-plot_phylostrata <- function() {
-  # Gene ages from Liebeskind et al. (2016)
-  datadir <- "LMM16"
-  modeAges <- read.csv(file.path(datadir, "modeAges_names.csv"))
-  # Read list of reference proteomes
-  refprot <- read.csv(file.path(datadir, "reference_proteomes.csv"))
-  # Read summed amino acid compositions for proteins in each modeAge in each organism 20231218
-  aa <- read.csv(file.path(datadir, "modeAges_aa.csv"))
-
-  # Start plot
-  ylim <- c(-0.20, -0.05)
-  xlim <- c(4.5, 0)
-  plot(xlim, ylim, xlim = xlim, xaxt = "n", xlab = "", yaxt = "n", ylab = "", type = "n")
-  axis(1, tcl = 0.5, mgp = c(-3, -1.5, 0))
-  axis(2, seq(-0.20, -0.05, 0.05), labels = FALSE)
-  axis(2, c(-0.20, -0.05), tick = FALSE, las = 1)
-
-  # Lineage names, node ages, and colors
-  lineages <- c("Mammalia", "Saccharomyceta")
-  ages_Mya <- list(
-    c(4250, mean(c(3500, 2600)), 1598, 1275, 743, 563, 180),
-    c(4250, mean(c(3500, 2600)), 1598, 1275, 642, 528, 523)
-  )
-  coltext <- c("blue1", "green4")
-  col <- adjustcolor(coltext, 0.6)
-
-  # Loop over lineages
-  for(j in seq_along(lineages)) {
-    # Get lineage-average Zc and uncertainty for each modeAge
-    ilineage <- which(modeAges$X8 %in% lineages[j])
-    lineage_vals <- lapply(ilineage, function(i) {
-      OSCODE <- refprot$OSCODE[i]
-      myaa <- aa[aa$organism == OSCODE, ]
-      vals <- canprot::Zc(myaa)
-      # Remove Euk+Bacteria (non-phylogenetic age category) 20231210
-      vals <- vals[-3]
-      vals
-    })
-    # Get Zc, mean and SD
-    Zc_mat <- do.call(rbind, lineage_vals)
-    Zc_mean <- colMeans(Zc_mat, na.rm = TRUE)
-    Zc_sd <- apply(Zc_mat, 2, stats::sd, na.rm = TRUE)
-
-    # Add single lineage line and error bars
-    ages_Gya <- ages_Mya[[j]] / 1000
-    lines(ages_Gya, Zc_mean, col = col[j], type = "b", pch = substr(lineages[j], 1, 1))
-    arrows(ages_Gya, Zc_mean - Zc_sd, ages_Gya, Zc_mean + Zc_sd,
-      angle = 90, code = 3, length = 0.05, col = col[j]
-    )
-  }
-
-  # Add legend
-  legend("topright", lineages, pch = substr(lineages, 1, 1), col = coltext, bty = "n", cex = 1.1)
-  # Add axis labels and title
-  mtext("Zc", side = 2, las = 1, line = 1.5, font = 2, cex = par("cex") * 1.2)
-  mtext("Age (Ga)", side = 1, line = -1.5, font = 2, adj = 0.01, cex = par("cex") * 1.2)
-  mtext("Gene age groups", side = 3, line = -1.5, font = 2, adj = 0.01, cex = par("cex") * 1.2)
-  mtext("(Phylostrata: Liebeskind et al., 2016)", side = 3, line = -1.5, adj = 0.25, cex = par("cex") * 1.2)
-
-}
-
 # Plot Zc of rubisco from Kaçar et al. (2017)  20240407
-plot_rubisco <- function() {
+plot_rubisco <- function(write_sd = FALSE, for_slide = FALSE) {
   # Read amino acid compositions
   fasta_file <- genoGOE_file("KHAB17/rubisco.fasta")
   aa <- canprot::read_fasta(fasta_file)
@@ -667,8 +635,14 @@ plot_rubisco <- function() {
 
   # Add points and lines
   pch <- get_stages("rubisco", aa, return.pch = TRUE)
-  points(ages, Zc_vals, pch = pch, bg = "black")
-  lines(ages, Zc_vals, type = "b", pch = NA, col = 3)
+  if(for_slide) {
+    col <- get_stages("rubisco", aa, return.col = TRUE)
+    points(ages, Zc_vals, pch = pch, bg = col, col = col)
+    lines(ages, Zc_vals, type = "b", pch = NA, col = 8)
+  } else {
+    points(ages, Zc_vals, pch = pch, bg = "black")
+    lines(ages, Zc_vals, type = "b", pch = NA, col = 3)
+  }
 
   # Add text labels
   aa$protein <- sapply(strsplit(aa$protein, "_"), "[", 2)
@@ -677,22 +651,34 @@ plot_rubisco <- function() {
   text(ages[6], Zc_vals[6] - 0.007, aa$protein[6], adj = 0)
 
   # Add legend
-  legend("topright", legend = "Linear age model\nApproximate ages only", bty = "n", text.font = 3, cex = 1.1)
-  legend("bottomright", legend = paste("Stage", 1:3), pch = c(21, 22, 24), pt.bg = "black", title = "Stages for\nthermodynamic analysis", bty = "n")
+  if(for_slide) {
+    legend("bottomright", legend = paste("Stage", 1:3), pch = c(21, 22, 24),
+           pt.bg = stage_cols, col = stage_cols,
+           title = "Stages for\nthermodynamic analysis", bty = "n", cex = 1.3)
+  } else {
+    legend("topright", legend = "Linear age model\nApproximate ages only", bty = "n", text.font = 3, cex = 1.1)
+    legend("bottomright", legend = paste("Stage", 1:3), pch = c(21, 22, 24), pt.bg = "black", title = "Stages for\nthermodynamic analysis", bty = "n")
+  }
   # Add axis labels and title
   mtext("Zc", side = 2, las = 1, line = 1.5, font = 2, cex = par("cex") * 1.2)
   mtext("aa subs/site", side = 1, line = -1.5, font = 2, adj = 0.01, cex = par("cex") * 1.2)
-  mtext("a. Rubisco large subunit", side = 3, line = -1.5, font = 2, adj = 0.01, cex = par("cex") * 1.2)
-  legend("topleft", "RAS: Kaçar et al. (2017)", bty = "n", title = "", inset = c(-0.023, 0), cex = 1.1)
+  if(for_slide) {
+    mtext("Rubisco large subunit", side = 3, line = -1.5, font = 2, adj = 0.01, cex = par("cex") * 1.2)
+  } else {
+    mtext("a. Rubisco large subunit", side = 3, line = -1.5, font = 2, adj = 0.01, cex = par("cex") * 1.2)
+    legend("topleft", "RAS: Kaçar et al. (2017)", bty = "n", title = "", inset = c(-0.023, 0), cex = 1.1)
+  }
 
-  # Write source data
-  source_data <- data.frame(protein = aa$protein, aa_subs, age = round(ages, 3), Zc = round(Zc_vals, 6))
-  write.csv(source_data, "Figure_5A.csv", row.names = FALSE)
+  if(write_sd) {
+    # Write source data
+    source_data <- data.frame(protein = aa$protein, aa_subs, age = round(ages, 3), Zc = round(Zc_vals, 6))
+    write.csv(source_data, "Figure_5A.csv", row.names = FALSE)
+  }
 }
 
 # Plot Zc for ancestral and modern nitrogenases from Cuevas Zuviría et al. (2025)  20260715
 # Add data from Rucker et al. (2026)  20260801
-plot_nitrogenase <- function() {
+plot_nitrogenase <- function(write_sd = FALSE, for_slide = FALSE) {
 
   # List of all proteins with branch lengths
   # (aa_sub - measured from root node in CDA+25 Fig. 3)
@@ -771,8 +757,14 @@ plot_nitrogenase <- function() {
     Zc_vals <- canprot::Zc(node_aa)
     # Add points and lines
     pch <- get_stages("nitrogenase", node_aa, return.pch = TRUE)
-    points(ages, Zc_vals, pch = pch, bg = "black")
-    lines(ages, Zc_vals, type = "b", pch = NA, col = 4)
+    if(for_slide) {
+      col <- get_stages("nitrogenase", node_aa, return.col = TRUE)
+      points(ages, Zc_vals, pch = pch, bg = col, col = col)
+      lines(ages, Zc_vals, type = "b", pch = NA, col = 8)
+    } else {
+      points(ages, Zc_vals, pch = pch, bg = "black")
+      lines(ages, Zc_vals, type = "b", pch = NA, col = 4)
+    }
     # Add subunit labels
     text(ages[1], Zc_vals[1], subunits[i], adj = 1.8)
     text(ages[7], Zc_vals[7], subunits[i], adj = -0.8)
@@ -783,20 +775,26 @@ plot_nitrogenase <- function() {
   }
 
   # Add legend
-  legend("topright", legend = "Linear age model\nApproximate ages only", bty = "n", text.font = 3, cex = 1.1)
+  if(!for_slide) legend("topright", legend = "Linear age model\nApproximate ages only", bty = "n", text.font = 3, cex = 1.1)
   # Add axis labels and title
   mtext("Zc", side = 2, las = 1, line = 1.5, font = 2, cex = par("cex") * 1.2)
   mtext("aa subs/site", side = 1, line = -1.5, font = 2, adj = 0.01, cex = par("cex") * 1.2)
-  mtext("b. Nitrogenase subunits", side = 3, line = -1.5, font = 2, adj = 0.01, cex = par("cex") * 1.2)
-  legend("topleft", "RAS: Cuevas Zuviría et al. (2025)\nand Rucker et al. (2026)", bty = "n", title = "", inset = c(-0.023, 0), cex = 1.1)
+  if(for_slide) {
+    mtext("Nitrogenase subunits", side = 3, line = -1.5, font = 2, adj = 0.01, cex = par("cex") * 1.2)
+  } else {
+    mtext("b. Nitrogenase subunits", side = 3, line = -1.5, font = 2, adj = 0.01, cex = par("cex") * 1.2)
+    legend("topleft", "RAS: Cuevas Zuviría et al. (2025)\nand Rucker et al. (2026)", bty = "n", title = "", inset = c(-0.023, 0), cex = 1.1)
+  }
 
-  # Write source data
-  write.csv(source_data, "Figure_5B.csv", row.names = FALSE)
+  if(write_sd) {
+    # Write source data
+    write.csv(source_data, "Figure_5B.csv", row.names = FALSE)
+  }
 
 }
 
 # Plot Zc for ancestral thioredoxins from Perez-Jimenez et al. (2011)  20250625
-plot_thioredoxin <- function() {
+plot_thioredoxin <- function(write_sd = FALSE) {
   # Read data file with PDB IDs from Del Galdo et al. (2019)
   dat <- read.csv(genoGOE_file("PIZ+11/DAAD19.csv"))
   # Read divergence times from TimeTree
@@ -859,12 +857,14 @@ plot_thioredoxin <- function() {
   mtext("c. Thioredoxin", side = 3, line = -1.5, font = 2, adj = 0.01, cex = par("cex") * 1.2)
   legend("topleft", CHNOSZ::hyphen.in.pdf("RAS: Perez-Jimenez et al. (2011)"), bty = "n", title = "", inset = c(-0.022, 0), cex = 1.1)
 
-  # Write source data
-  write.csv(source_data, "Figure_5C.csv", row.names = FALSE)
+  if(write_sd) {
+    # Write source data
+    write.csv(source_data, "Figure_5C.csv", row.names = FALSE)
+  }
 }
 
 # Plot Zc of IPMDH from Cui et al. (2025)  20250407
-plot_IPMDH <- function() {
+plot_IPMDH <- function(write_sd, for_slide = FALSE) {
   aa <- canprot::read_fasta(genoGOE_file("CDY+25/IPMDH.fasta"))
   Zc <- canprot::Zc(aa)
   # Ages from Table 1 of Cui et al., 2025
@@ -892,31 +892,45 @@ plot_IPMDH <- function() {
 
   # Add points and lines
   pch <- get_stages("IPMDH", aa, return.pch = TRUE)
-  points(ages / 1000, Zc, pch = pch, bg = "black")
-  lines(ages / 1000, Zc, type = "b", pch = NA, col = 5)
+  col <- get_stages("IPMDH", aa, return.col = TRUE)
+  if(for_slide) {
+    points(ages / 1000, Zc, pch = pch, bg = col, col = col)
+    lines(ages / 1000, Zc, type = "b", pch = NA, col = 8)
+  } else {
+    points(ages / 1000, Zc, pch = pch, bg = "black")
+    lines(ages / 1000, Zc, type = "b", pch = NA, col = 5)
+  }
 
-  # Add horizontal age uncertainty bars (age +/- uncertainty)
-  i_err <- uncertainty > 0
-  arrows(
-    (ages[i_err] - uncertainty[i_err]) / 1000, Zc[i_err],
-    (ages[i_err] + uncertainty[i_err]) / 1000, Zc[i_err],
-    angle = 90, code = 3, length = 0.04
-  )
+  if(!for_slide) {
+    # Add horizontal age uncertainty bars (age +/- uncertainty)
+    i_err <- uncertainty > 0
+    arrows(
+      (ages[i_err] - uncertainty[i_err]) / 1000, Zc[i_err],
+      (ages[i_err] + uncertainty[i_err]) / 1000, Zc[i_err],
+      angle = 90, code = 3, length = 0.04
+    )
+  }
 
   # Add axis labels and title
   mtext("Zc", side = 2, las = 1, line = 1.5, font = 2, cex = par("cex") * 1.2)
   mtext("Age (Ga)", side = 1, line = -1.5, font = 2, adj = 0.01, cex = par("cex") * 1.2)
-  mtext(CHNOSZ::hyphen.in.pdf("d. 3-isopropylmalate dehydrogenase (IPMDH)"), side = 3, line = -1.5, font = 2, adj = 0.01, cex = par("cex") * 1.2)
-  legend("topleft", "RAS: Cui et al. (2025)", bty = "n", title = "", inset = c(-0.025, 0), cex = 1.1)
+  if(for_slide) {
+    mtext(CHNOSZ::hyphen.in.pdf("3-isopropylmalate dehydrogenase (IPMDH)"), side = 3, line = -1.5, font = 2, adj = 0.01, cex = par("cex") * 1.2)
+  } else {
+    mtext(CHNOSZ::hyphen.in.pdf("d. 3-isopropylmalate dehydrogenase (IPMDH)"), side = 3, line = -1.5, font = 2, adj = 0.01, cex = par("cex") * 1.2)
+    legend("topleft", "RAS: Cui et al. (2025)", bty = "n", title = "", inset = c(-0.025, 0), cex = 1.1)
+  }
 
-  # Write source data
-  source_data <- data.frame(protein = aa$protein, age = ages/1000,
-                            age_min = (ages-uncertainty)/1000, age_max = (ages+uncertainty)/1000, Zc = round(Zc, 6))
-  write.csv(source_data, "Figure_5D.csv", row.names = FALSE)
+  if(write_sd) {
+    # Write source data
+    source_data <- data.frame(protein = aa$protein, age = ages/1000,
+                              age_min = (ages-uncertainty)/1000, age_max = (ages+uncertainty)/1000, Zc = round(Zc, 6))
+    write.csv(source_data, "Figure_5D.csv", row.names = FALSE)
+  }
 }
 
 # Plot O2 curve from Lyons et al. (2024)  20260716
-plot_oxygen <- function() {
+plot_oxygen <- function(for_slide = FALSE) {
   # Ribbon color
   col <- "#3E7CB1"
 
@@ -1001,12 +1015,19 @@ plot_oxygen <- function() {
   mtext(quote(bold("("*log[10])), side = 2, las = 1, line = 1.5, font = 2, cex = par("cex") * 1.2, adj = 0.9, padj = 0)
   mtext("PAL)", side = 2, las = 1, line = 1.5, font = 2, cex = par("cex") * 1.2, padj = 1.3)
   mtext("Age (Ga)", side = 1, line = -1.5, font = 2, adj = 0.01, cex = par("cex") * 1.2)
-  mtext("e. Atmospheric oxygen", side = 3, line = -1.5, font = 2, adj = 0.01, cex = par("cex") * 1.2)
-  legend("topleft", "Adapted from Lyons et al. (2024)", bty = "n", title = "", inset = c(-0.0215, 0), cex = 1.1)
+  if(for_slide) {
+    mtext("Atmospheric oxygen", side = 3, line = -1.5, font = 2, adj = 0.01, cex = par("cex") * 1.2)
+  } else {
+    mtext("e. Atmospheric oxygen", side = 3, line = -1.5, font = 2, adj = 0.01, cex = par("cex") * 1.2)
+    legend("topleft", "Adapted from Lyons et al. (2024)", bty = "n", title = "", inset = c(-0.0215, 0), cex = 1.1)
+  }
+  # Replot selected tick labels 20261207
+  axis(1, tcl = 0.5, mgp = c(-3, -1.5, 0), at = c(4, 3), labels = c(4, 3))
+
 }
 
 # Plot temperature curves from IR24 and JSW07  20260727 jmd
-plot_temperature <- function() {
+plot_temperature <- function(write_sd) {
   # Start plot
   xlim <- c(4.5, 0)
   ylim = c(0, 40)
@@ -1046,20 +1067,21 @@ plot_temperature <- function() {
   legend("topleft", c("Jaffrés et al. (2007)", "Loess fit", "Isson and Rauzi (2024)"),
     lty = c(2, 3, 1), col = c(2, 1, 4), lwd = c(1.5, 1.5, 1.5), title = "", bty = "n", cex = 1.1)
 
-  # Write source data
-  df_1 <- data.frame(source = "Isson and Rauzi (2024)", Age_Ga = df$Age_Ga, T_C = df$T_C)
-  df_2 <- data.frame(source = "Jaffrés et al. (2007)", Age_Ga = dat$Age_Ma/1000, T_C = dat$T_C)
-  source_data <- rbind(df_1, df_2)
-  write.csv(source_data, "Figure_5F.csv", row.names = FALSE)
+  if(write_sd) {
+    # Write source data
+    df_1 <- data.frame(source = "Isson and Rauzi (2024)", Age_Ga = df$Age_Ga, T_C = df$T_C)
+    df_2 <- data.frame(source = "Jaffrés et al. (2007)", Age_Ga = dat$Age_Ma/1000, T_C = dat$T_C)
+    source_data <- rbind(df_1, df_2)
+    write.csv(source_data, "Figure_5F.csv", row.names = FALSE)
+  }
 }
-
 
 #####################################
 ### End of functions for Figure 5 ###
 #####################################
 
 # Figure 6: Relative stabilities of proteins as a function of environmental variables
-genoGOE_6 <- function(pdf = FALSE, panel = NULL) {
+genoGOE_6 <- function(pdf = FALSE, write_sd = FALSE, panel = NULL) {
 
   if(is.null(panel)) {
     if(pdf) pdf("Figure_6.pdf", width = 11, height = 9)
@@ -1152,9 +1174,11 @@ genoGOE_6 <- function(pdf = FALSE, panel = NULL) {
     CHNOSZ::label.figure("a", cex = 1.5, font = 2, yfrac = 0.94)
     par(opar)
 
-    # Write source data 20260909
-    source_data <- rbind(df_1, df_2, df_3)
-    write.csv(source_data, "Figure_6A.csv", row.names = FALSE)
+    if(write_sd) {
+      # Write source data 20260909
+      source_data <- rbind(df_1, df_2, df_3)
+      write.csv(source_data, "Figure_6A.csv", row.names = FALSE)
+    }
   }
 
   if("b" %in% panels) {
@@ -1252,15 +1276,17 @@ genoGOE_6 <- function(pdf = FALSE, panel = NULL) {
   # Colors for protein groups
   col <- c(dsr, sox, sox, dsr, mdd, mdd, mdd)
 
-  # Write source data 20260909
-  source_data <- do.call(
-    rbind,
-    lapply(names(genomes), function(gene) {
-      # Add the list name as a new column
-      data.frame(genome = genomes[[gene]], gene = gene, Zc = round(Zclist[[gene]], 6))
-    })
-  )
-  write.csv(source_data, "Figure_6D.csv", row.names = FALSE)
+  if(write_sd) {
+    # Write source data 20260909
+    source_data <- do.call(
+      rbind,
+      lapply(names(genomes), function(gene) {
+        # Add the list name as a new column
+        data.frame(genome = genomes[[gene]], gene = gene, Zc = round(Zclist[[gene]], 6))
+      })
+    )
+    write.csv(source_data, "Figure_6D.csv", row.names = FALSE)
+  }
 
   # Plot Zc of genomes with S-cycling genes from Mateos et al. (2023)  20240916
   sulfur_Zc <- function() {
@@ -1330,7 +1356,8 @@ genoGOE_6 <- function(pdf = FALSE, panel = NULL) {
 }
 
 # Relative stability diagrams for reconstructed ancestral proteins 20260721
-plot_stability <- function(dataset = "rubisco", res = 200, pHlim = c(4, 10), O2lim = c(-72, -62), add = FALSE, plot_names = TRUE, mar = NULL, col = 1) {
+plot_stability <- function(dataset = "rubisco", res = 200, pHlim = c(4, 10), O2lim = c(-72, -62),
+  add = FALSE, plot_names = TRUE, mar = NULL, col = 1, for_slide = FALSE) {
 
   # Setup basis species
   basis("QEC+")
@@ -1376,7 +1403,7 @@ plot_stability <- function(dataset = "rubisco", res = 200, pHlim = c(4, 10), O2l
     )
   }
 
-  if(dataset %in% c("rubisco", "rubisco_1_2", "rubisco_2_3", "rubisco_KHAB17_1_2", "rubisco_KHAB17_2_3", "rubisco_ACK25")) {
+  if(dataset %in% c("rubisco", "rubisco_1_2", "rubisco_2_3", "rubisco_1_3", "rubisco_all", "rubisco_KHAB17_1_2", "rubisco_KHAB17_2_3", "rubisco_ACK25")) {
 
     # Stages of Rubisco evolution using multiple datasets 20260721
     # Protein names in FASTA files
@@ -1420,6 +1447,7 @@ plot_stability <- function(dataset = "rubisco", res = 200, pHlim = c(4, 10), O2l
     stages <- get_stages("rubisco", aa)
     if(grepl("1_2", dataset)) stages <- stages[1:2]
     if(grepl("2_3", dataset)) stages <- stages[2:3]
+    # nb. rubisco_all uses all stages; no need to subset here
 
   }
 
@@ -1468,12 +1496,18 @@ plot_stability <- function(dataset = "rubisco", res = 200, pHlim = c(4, 10), O2l
   lwd <- 2
   lty <- 1
   if(plot_names) names <- amean$species$name else names <- NA
-  diagram(amean, col = col, lwd = lwd, lty = lty, add = add, balance = 1, names = names, format.names = FALSE, mar = mar)
+  if(for_slide) {
+    # Compute fill colors: subset stage_cols by available stages and add transparency
+    fill <- adjustcolor(stage_cols[as.numeric(gsub("Stage ", "", names(stages)))], alpha.f = 0.2)
+    diagram(amean, col = col, lwd = lwd, lty = lty, add = add, balance = 1, names = names, format.names = FALSE, mar = mar, fill = fill)
+  } else {
+    diagram(amean, col = col, lwd = lwd, lty = lty, add = add, balance = 1, names = names, format.names = FALSE, mar = mar)
+  }
 
 }
 
 # Function to get evolutionary stages for Fig. 5 and 6  20260723
-get_stages <- function(dataset, aa, return.pch = FALSE) {
+get_stages <- function(dataset, aa, return.pch = FALSE, return.col = FALSE) {
   if(dataset == "rubisco") {
     stages = list(
       "Stage 1" = aa$protein %in% c("Anc_I/II/III", "Anc_I/III", "Anc_I/III'", "Anc_I_III"),
@@ -1499,13 +1533,20 @@ get_stages <- function(dataset, aa, return.pch = FALSE) {
       "Stage 3" = aa$protein %in% c("Ecoli", "Human")
     )
   }
-  if(!return.pch) return(stages) else {
+  if(return.pch) {
     # Return pch values for Fig. 5
     pch.ind <- rep(NA, nrow(aa))
     for(i in 1:length(stages)) pch.ind[stages[[i]]] <- i
-    pch.vals <- c(21, 22, 24, 23)
+    pch.vals <- c(21, 22, 24)
     return(pch.vals[pch.ind])
-  }
+  } else if(return.col) {
+    # Return col values for Fig. 5
+    col.ind <- rep(NA, nrow(aa))
+    for(i in 1:length(stages)) col.ind[stages[[i]]] <- i
+    col.vals <- stage_cols
+    return(col.vals[col.ind])
+  } else return(stages)
+
 }
 
 add_Eh7_axis <- function(las = 1) {
@@ -1588,7 +1629,7 @@ agg.affinity <- function(aout, groups, fun = "mean") {
 ##################
 
 # Figure S1: Zc of ancestral and extant nitrogenases from Garcia et al. (2020)  20250325
-genoGOE_S1 <- function(pdf = FALSE) {
+genoGOE_S1 <- function(pdf = FALSE, write_sd = FALSE) {
 
   ## From scratch: Read FASTA file of ancient and extant sequences,
   ## available at https://github.com/kacarlab/AncientNitrogenase.git
@@ -1645,8 +1686,11 @@ genoGOE_S1 <- function(pdf = FALSE) {
   # Add legend
   legend("bottomright", c("Extant", "Ancestral"), pch = c(1, 19), bty = "n")
   label.figure("a", cex = 1.5, font = 2, xfrac = 0.02)
-  # Write source data 20260909
-  write.csv(source_data, "Figure_S1A.csv", row.names = FALSE)
+
+  if(write_sd) {
+    # Write source data 20260909
+    write.csv(source_data, "Figure_S1A.csv", row.names = FALSE)
+  }
 
   # Panel b: Cyanobacteria vs others for Nif-I 20260726
   par(mar = c(4, 4, 3, 1))
@@ -1675,8 +1719,11 @@ genoGOE_S1 <- function(pdf = FALSE) {
   # Write source data 20260909
   df1 <- data.frame(group = "Cyanobacteriota", protein = aa$protein[icyano], Zc = round(Zc_list[[1]], 6))
   df2 <- data.frame(group = "Other phyla", protein = aa$protein[!icyano], Zc = round(Zc_list[[2]], 6))
-  source_data <- rbind(df1, df2)
-  write.csv(source_data, "Figure_S1B.csv", row.names = FALSE)
+
+  if(write_sd) {
+    source_data <- rbind(df1, df2)
+    write.csv(source_data, "Figure_S1B.csv", row.names = FALSE)
+  }
 
   # Panel c: Nif-I vs Nif-II 20260726
   aa <- read.csv(genoGOE_file("GMKK20/nitrogenase_aa.csv"))
@@ -1696,8 +1743,11 @@ genoGOE_S1 <- function(pdf = FALSE) {
   # Write source data 20260909
   df1 <- data.frame(group = "Nif-I", protein = aa$protein[inifI], Zc = round(Zc_list[[1]], 6))
   df2 <- data.frame(group = "Nif-II", protein = aa$protein[!inifI], Zc = round(Zc_list[[2]], 6))
-  source_data <- rbind(df1, df2)
-  write.csv(source_data, "Figure_S1C.csv", row.names = FALSE)
+
+  if(write_sd) {
+    source_data <- rbind(df1, df2)
+    write.csv(source_data, "Figure_S1C.csv", row.names = FALSE)
+  }
 
   if(pdf) dev.off()
 
