@@ -1,10 +1,10 @@
 ---
-title: "Evolutionary oxidation of proteins in Earth's history (2025)"
+title: "Evolutionary oxidation of proteins in Earth's history (2026)"
 output: 
   rmarkdown::html_vignette:
     mathjax: null
 vignette: >
-  %\VignetteIndexEntry{Evolutionary oxidation of proteins in Earth's history (2025)}
+  %\VignetteIndexEntry{Evolutionary oxidation of proteins in Earth's history (2026)}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 bibliography: JMDplots.bib
@@ -74,9 +74,9 @@ options(width = 80)
 ```{r HTML, include=FALSE}
 ZC <- "<i>Z</i><sub>C</sub>"
 ```
-This vignette runs the functions to make the plots from the following manuscript:
+This vignette runs the functions to make the plots from the following paper:
 
-> Dick JM et al. 2025. Evolutionary oxidation of proteins in Earth's history. Manuscript in preparation.
+> Dick JM, Tan J, Jiang H, LaRowe DE. 2026. Evolutionary oxidation of proteins in Earth's history. *Nature Communications* **17**: 12053. doi: [10.1038/s41467-026-78774-5](https://doi.org/10.1038/s41467-026-78774-5)
 
 This vignette was compiled on `r Sys.Date()` with
 **[JMDplots](https://github.com/jedick/JMDplots)** `r packageDescription("JMDplots")$Version`,
@@ -92,33 +92,58 @@ library(JMDplots)
 genoGOE_1()
 ```
 
+## Correlation of GC content and Zc with oxygen tolerance and growth temperature (Figure 2)
+```{r genoGOE2, message = FALSE, out.width='100%', fig.width = 10, fig.height = 4, out.extra = 'class="full-width"', pngquant = pngquant}
+library(patchwork)
+genoGOE_2()
+```
+
+**Data source:** [BacDive](https://bacdive.dsmz.de/) [@SKS+25].
+
 ## Genome-wide differences of oxidation state between two lineages of methanogens (Figure 3)
-```{r genoGOE3, message = FALSE, results = "hide", out.width='100%', fig.width = 8, fig.height = 6, pngquant = pngquant}
+```{r genoGOE3, message = FALSE, results = "hide", out.width='100%', fig.width = 8, fig.height = 6, out.extra = 'class="full-width"', pngquant = pngquant, dpi = 120}
 genoGOE_3()
 ```
 
 **Data sources:** List of Class I and II methanogen species [@LL18], archaeal marker genes used in GTDB [@RCM+21], and protein abundance in *Methanococcus maripaludis* [@XHZ+06].
 
 ## Carbon oxidation state of proteins in eukaryotic gene age groups (Figure 4)
-```{r genoGOE4, message = FALSE, results = "hide", out.width='100%', fig.width = 7, fig.height = 6, pngquant = pngquant}
+```{r genoGOE4, message = FALSE, results = "hide", out.width='100%', fig.width = 7, fig.height = 6, pngquant = pngquant, dpi = 100}
 genoGOE_4()
 ```
 
 **Data sources:** Consensus gene ages [@LMM16], protein sequences [@Uni23], and divergence times [@KSC+22].
 
 ## Carbon oxidation state of ancestral reconstructed sequences and extant proteins (Figure 5)
-```{r genoGOE5, message = FALSE, results = "hide", out.width='100%', fig.width = 8, fig.height = 8, pngquant = pngquant}
+```{r genoGOE5, message = FALSE, results = "hide", out.width='100%', fig.width = 8, fig.height = 8, out.extra = 'class="full-width"', pngquant = pngquant, dpi = 100}
 genoGOE_5()
 ```
 
-**Data sources:** Thioredoxin [@PIZ+11], IPMDH [@CDY+25], Rubisco [@KHAB17], nitrogenase [@GMKK20].
+**Data sources:** Rubisco large subunit [@KHAB17], Nitrogenase subunits [@CDA+25;@RBH+26]; Thioredoxin [@PIZ+11], 3-isopropylmalate dehydrogenase (IPMDH) [@CDY+25], Atmospheric oxygen [@LTF+24], Ocean surface temperature [@JSW07;@IR24].
 
 ## Relative stabilities of proteins as a function of environmental variables (Figure 6)
-```{r genoGOE6, message = FALSE, results = "hide", out.width='100%', fig.width = 11, fig.height = 9, pngquant = pngquant}
+```{r genoGOE6, message = FALSE, results = "hide", out.width='100%', fig.width = 11, fig.height = 9, out.extra = 'class="full-width"', pngquant = pngquant}
 genoGOE_6()
 ```
 
-**Data sources:** Ancestral sequences of Rubisco [@KHAB17]; genome IDs for methanogens [@LL18], *Nitrososphaeria* [@RFH+19], and S-cycling organisms [@MCK+23].
+**Data sources:** **(a)** ancestral Rubisco sequences [@ACK25;@SGZ+22;@KHAB17]; **(d)** genome IDs for S-cycling organisms [@MCK+23].
+
+## Zc of ancestral and extant nitrogenases (Figure S1)
+```{r genoGOES1, message = FALSE, results = "hide", out.width='80%', fig.width = 6, fig.height = 6, pngquant = pngquant, dpi = 120}
+genoGOE_S1()
+```
+
+**Data source:** @GMKK20
+
+## Relative stabilities for Rubisco (pairwise and groupwise affinities) (Figure S2)
+```{r genoGOES2, message = FALSE, results = "hide", out.width='100%', fig.width = 7, fig.height = 5, pngquant = pngquant, dpi = 120}
+genoGOE_S2()
+```
+
+## Relative stabilities for Rubisco (individual datasets) (Figure S3)
+```{r genoGOES3, message = FALSE, results = "hide", out.width='100%', fig.width = 10, fig.height = 4, pngquant = pngquant}
+genoGOE_S3()
+```
 
 ## Composition reaction for ancestral Rubisco I/II/III (Reaction 1)
 

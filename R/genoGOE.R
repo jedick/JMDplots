@@ -123,7 +123,7 @@ genoGOE_1 <- function(pdf = FALSE, write_sd = FALSE, for_slide = FALSE) {
   }
 }
 
-# Figure 2: Correlation of GC content and Zc with features from BacDive database
+# Figure 2: Correlation of GC content and Zc with oxygen tolerance and growth temperature
 genoGOE_2 <- function(pdf = FALSE, write_sd = FALSE) {
   # Read data
   df <- read.csv(genoGOE_file("BacDive/cleaned_data_with_Zc.csv"), check.names = FALSE)
@@ -187,15 +187,18 @@ genoGOE_2 <- function(pdf = FALSE, write_sd = FALSE) {
 
   combined_plot <- combined_plot & ggplot2::theme(legend.position = "bottom")
 
-  if(pdf) file <- "Figure_2.pdf" else file <- "Figure_2.png"
-  ggplot2::ggsave(file, combined_plot, width = 10, height = 4, dpi = 300)
-
   if(write_sd) {
     # Write source data 20260908
     source_data <- plot_df[, c("strains.ID_strains", "strains.Species", "strains.Strain Designation",
                                "culture_temp.Temperature", "Oxygen tolerance", "GC_content.GC-content", "Zc")]
     write.csv(source_data, "Figure_2.csv", row.names = FALSE)
   }
+
+  # Make PDF or return ggplot2 object
+  if(pdf) {
+    file <- "Figure_2.pdf"
+    ggplot2::ggsave(file, combined_plot, width = 10, height = 4, dpi = 300)
+  } else combined_plot
 
 }
 
@@ -1829,7 +1832,7 @@ genoGOE_S2 <- function(pdf = FALSE) {
 
 }
 
-# Figure S3: Relative stabilities for Rubisco (Kaçar et al., 2017 and Amritkar et al., 2025 individual datasets)  20260722
+# Figure S3: Relative stabilities for Rubisco (individual datasets)  20260722
 genoGOE_S3 <- function(pdf = FALSE) {
   if(pdf) pdf("Figure_S3.pdf", width = 10, height = 4)
   par(mfrow = c(1, 2))
