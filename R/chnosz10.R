@@ -20,7 +20,11 @@
 
 # make timeline of CHNOSZ development 20170920 / updated 20190417
 chnosz101 <- function() {
-  # uses timevis package
+  # uses timevis and shiny
+  if(! all(c("timevis", "shiny") %in% rownames(installed.packages()))) {
+    print("Please install the timevis and shiny packages")
+    return()
+  }
   # timeline data
   timedata <- data.frame(matrix(c(
     "2008-03-06", "Website launched", # date from server log
@@ -58,7 +62,7 @@ chnosz101 <- function() {
   timedata <- cbind(timedata, group=group, className=className)
   groups <- data.frame(id = 1:2, content = c("versions", "updates"))
   # simple page
-  #timevis(timedata, groups=groups, showZoom=FALSE, options = list(showCurrentTime = FALSE))
+  #timevis::timevis(timedata, groups=groups, showZoom=FALSE, options = list(showCurrentTime = FALSE))
   # use shiny app to include custom CSS
   # rather than read from a named file, use an anonymous file (adapted from ?connections)
   Tfile <- file()
@@ -67,17 +71,17 @@ chnosz101 <- function() {
        .versions.vis-item.vis-line { border-width: 0px; }
        .versions.vis-item.vis-dot { border-width: 0px; border-radius: 0px; }\n',
        file = Tfile)
-  ui <- fluidPage(
-    includeCSS(Tfile),
-    timevisOutput("timeline")
+  ui <- shiny::fluidPage(
+    shiny::includeCSS(Tfile),
+    timevis::timevisOutput("timeline")
   )
   close(Tfile)
   server <- function(input, output, session) {
-    output$timeline <- renderTimevis({
-      timevis(timedata, groups=groups, showZoom=FALSE, options = list(showCurrentTime = FALSE))
+    output$timeline <- timevis::renderTimevis({
+      timevis::timevis(timedata, groups=groups, showZoom=FALSE, options = list(showCurrentTime = FALSE))
     })
   }
-  shinyApp(ui = ui, server = server)
+  shiny::shinyApp(ui = ui, server = server)
 }
 
 ################################

@@ -107,6 +107,8 @@ export(
   "genoGOE_4", "genoGOE_6", "genoGOE_3", "genoGOE_5", "genoGOE_1", "genoGOE_2",
   # genoGOE supplementary plots
   "genoGOE_S1", "genoGOE_S2", "genoGOE_S3",
+  # genoGOE source data function
+  "source_data",
 
   # Moved from CHNOSZ 20250511
   "protein.equil"
@@ -183,8 +185,6 @@ importFrom("chem16S",
 )
 
 # Imports from other packages
-importFrom("shiny", "fluidPage", "includeCSS", "shinyApp")
-importFrom("timevis", "renderTimevis", "timevis", "timevisOutput")
 importFrom("png", "readPNG")
 importFrom("MASS", "kde2d")
 importFrom("diagram", "openplotmat", "coordinates", "straightarrow", "curvedarrow",
@@ -228,7 +228,7 @@ importFrom("stats", "lm", "na.omit", "predict", "sd", "predict.lm", "residuals",
            "TukeyHSD", "aov", "binom.test", "confint", "ecdf", "knots")
 importFrom("utils", "read.csv", "demo", "tail", "write.csv",
            "capture.output", "browseURL", "head", "combn", "read.table",
-           "data", "relist", "write.table")
+           "data", "relist", "write.table", "installed.packages")
 
 S3method(dunnTest,default)
 S3method(dunnTest,formula)

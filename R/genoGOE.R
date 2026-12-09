@@ -1858,6 +1858,10 @@ genoGOE_S3 <- function(pdf = FALSE) {
 # Convert all source data CSV files to a single Excel file 20260908
 source_data <- function() {
 
+  if(! "xlsx" %in% rownames(installed.packages())) {
+    print("Please install the xlsx package")
+    return()
+  }
   # Read CSV files
   df_1 <- read.csv("Figure_1.csv", check.names = FALSE)
   df_2 <- read.csv("Figure_2.csv", check.names = FALSE)

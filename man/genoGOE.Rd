@@ -10,6 +10,7 @@
 \alias{genoGOE_S1}
 \alias{genoGOE_S2}
 \alias{genoGOE_S3}
+\alias{source_data}
 \title{Evolutionary oxidation of proteins in Earth's history}
 \description{
 Plots from the paper by Dick et al. (2026).
@@ -25,6 +26,7 @@ Plots from the paper by Dick et al. (2026).
   genoGOE_S1(pdf = FALSE, write_sd = FALSE)
   genoGOE_S2(pdf = FALSE)
   genoGOE_S3(pdf = FALSE)
+  source_data()
 }
 
 \arguments{
@@ -49,6 +51,10 @@ Plots from the paper by Dick et al. (2026).
 }
 
 Note: run \code{library(patchwork)} before calling \code{genoGOE_2}.
+
+\code{source_data()} creates a single XLSX file (\file{source_data.xlsx}) with the source data for the figures.
+It should be run in the directory that contains all the CSV files written by the plotting functions with \code{write_sd = TRUE}.
+This function depends on the \pkg{xlsx} package and will print a message if the package is not installed.
 }
 
 \references{
@@ -56,5 +62,7 @@ Dick JM, Tan J, Jiang H and LaRowe DE (2026) Evolutionary oxidation of proteins 
 }
 
 \examples{
-genoGOE_3()
+genoGOE_1()
+
+genoGOE_5()
 }
